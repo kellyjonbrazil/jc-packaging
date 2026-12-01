@@ -78,8 +78,13 @@ def find_compiled(root):
                   if p.name.endswith(COMPILED_SUFFIXES))
 
 
-def compile_modules(roots):
-    """Return {module name: (is_package, marshalled code)} for every module."""
+def compile_modules(roots, optimize):
+    """Return {module name: (is_package, marshalled code)} for every module.
+
+    optimize is the level the code is compiled at. The launcher always starts
+    the interpreter at level 1, which only affects sys.flags.optimize and code
+    compiled at run time; the embedded code keeps the level it was given here.
+    """
     entries = {}
     already_frozen = 0
     for root, excluded_top, excluded_dirs in roots:
@@ -92,14 +97,14 @@ def compile_modules(roots):
             filename = str(path.relative_to(root))
             try:
                 code = compile(path.read_bytes(), filename, 'exec',
-                               dont_inherit=True, optimize=1)
+                               dont_inherit=True, optimize=optimize)
             except (SyntaxError, ValueError) as e:
                 sys.exit(f'cannot compile {path}: {e}')
             entries[name] = (is_pkg, marshal.dumps(code))
 
     # A folder that holds only sub-packages (the "ruamel" namespace package)
     # has no entry yet, and a frozen module needs every parent to exist.
-    empty = marshal.dumps(compile('', '<namespace package>', 'exec', optimize=1))
+    empty = marshal.dumps(compile('', '<namespace package>', 'exec', optimize=optimize))
     for name in list(entries):
         parent = name.rpartition('.')[0]
         while parent and parent not in entries and not _imp.is_frozen(parent):
@@ -222,6 +227,10 @@ def main():
     p.add_argument('--work', type=Path, help='scratch folder (default: <output>.build)')
     p.add_argument('--cc', help='C compiler driver to link with, where the core does not '
                                 'name one (default: cc)')
+    p.add_argument('--optimize', type=int, choices=(1, 2), default=1,
+                   help='bytecode optimization level: 1 removes assert statements, 2 also '
+                        'removes docstrings (default: 1, for applications that read their '
+                        'own docstrings, as jc does for its help text)')
     p.add_argument('--stdlib', type=Path,
                    help="standard library folder to embed (default: this interpreter's); "
                         'set when building for another platform')
@@ -251,7 +260,7 @@ def main():
         if compiled:
             print(f'note: {len(compiled)} compiled extension file(s) in {src} cannot be '
                   f'embedded and are ignored: {" ".join(compiled)}')
-    write_payload(compile_modules(roots), args.run, work / 'payload.bin')
+    write_payload(compile_modules(roots, args.optimize), args.run, work / 'payload.bin')
 
     # 2. payload.bin as an object file
     if os_name == 'macos':
