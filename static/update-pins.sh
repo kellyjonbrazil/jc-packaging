@@ -118,12 +118,12 @@ fi
 #   <target triple> <kind> <sha256> <url>
 #
 #   python   install-only CPython; runs pip and build.py on the build machine,
-#            and for x86_64-pc-windows-msvc is the CPython jc.exe ships with
+#            and for x86_64-pc-windows-msvc is the CPython the Windows .exe ships with
 #   objects  the matching "full" archive: the object files and static
 #            libraries that get linked into the binary
 #   llvm     the clang toolchain those object files were compiled with (they
 #            are LLVM bitcode, so the linker needs the same LLVM version)
-#   mingw    llvm-mingw, the toolchain that builds jc.exe on this machine
+#   mingw    llvm-mingw, the toolchain that builds the Windows .exe on this machine
 #
 EOF
     echo "# CPython $VERSION from python-build-standalone release $TAG."

@@ -6,7 +6,7 @@ core it links against, because the marshalled code it embeds is only valid
 for that version:
 
     python3.14 build.py --core <core folder> --source <app + dependencies> \\
-        --run "import jc.cli; jc.cli.main()" --output build/jc
+        --run "import app.cli; app.cli.main()" --output build/app
 
 What it does, in order:
 
@@ -20,7 +20,7 @@ What it does, in order:
 Steps 2 and 3 need only an assembler and a C compiler driver to link with,
 whatever the system has, which is what lets this run on old distributions.
 
-build-windows.py runs it to build jc.exe, with --stdlib pointing at the
+build-windows.py runs it to build the Windows .exe, with --stdlib pointing at the
 Windows CPython's standard library.
 """
 import argparse
@@ -47,7 +47,7 @@ STDLIB_TEST_DIRS = {'tests', 'test', 'idle_test'}
 COMPILED_SUFFIXES = ('.so', '.pyd', '.dylib')
 
 # payload.bin layout, read by launcher.c. Keep the two in step.
-PAYLOAD_MAGIC = b'JCFROZEN'
+PAYLOAD_MAGIC = b'PYFROZEN'
 PAYLOAD_VERSION = 1
 HEADER = struct.Struct('<8sIIII')  # magic, version, entry count, run command, reserved
 ENTRY = struct.Struct('<IIII')     # name, code, size, is_package
