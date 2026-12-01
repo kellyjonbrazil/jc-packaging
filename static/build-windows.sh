@@ -16,11 +16,14 @@
 # installer, like the RPM and DEB packages.
 #
 # Optional environment variables:
-#   JC_DIST          output folder (default: $HOME/dist)
-#   JC_STATIC_CACHE  where downloads are unpacked (default: $HOME/.cache/jc-static)
-#   JC_SITE_DIR      folder with jc and its dependencies already installed for
-#                    Windows; skips the pip step (offline builds, unreleased versions)
-#   JC_NO_MSI        set to 1 to make only the zip archive
+#   JC_DIST              output folder (default: $HOME/dist)
+#   STATIC_PYTHON_CACHE  where downloads are unpacked, shared with the other
+#                        projects built this way (default:
+#                        $HOME/.cache/static-python)
+#   JC_SITE_DIR          folder with jc and its dependencies already installed
+#                        for Windows; skips the pip step (offline builds,
+#                        unreleased versions)
+#   JC_NO_MSI            set to 1 to make only the zip archive
 
 set -euo pipefail
 

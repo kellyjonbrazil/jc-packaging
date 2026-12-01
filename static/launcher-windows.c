@@ -30,7 +30,7 @@ extern const unsigned char app_payload[];
 extern const unsigned char app_payload_end[];
 
 /* Layout of payload.bin; keep in step with build.py and launcher.c. */
-#define PAYLOAD_MAGIC "JCFROZEN"
+#define PAYLOAD_MAGIC "PYFROZEN"
 #define PAYLOAD_VERSION 1
 
 /* Folder beside the executable that holds the extension modules. */

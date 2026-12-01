@@ -13,14 +13,19 @@
 # the same files the pyoxidizer build scripts produce.
 #
 # Optional environment variables:
-#   JC_DIST          output folder (default: $HOME/dist)
-#   JC_STATIC_CACHE  where downloads are unpacked (default: $HOME/.cache/jc-static)
-#   JC_SITE_DIR      folder with jc and its dependencies already installed;
-#                    skips the pip step (offline builds, unreleased versions)
-#   JC_CORE_ARCHIVE  Linux only: a core archive made by build-core.sh on
-#                    another machine, if it is not in the cache folder
-#   JC_MAX_GLIBC     Linux only: fail if the binary needs a newer glibc than
-#                    this (default: 2.35, "any" to accept whatever results)
+#   JC_DIST                     output folder (default: $HOME/dist)
+#   STATIC_PYTHON_CACHE         where downloads are unpacked, shared with the
+#                               other projects built this way (default:
+#                               $HOME/.cache/static-python)
+#   JC_SITE_DIR                 folder with jc and its dependencies already
+#                               installed; skips the pip step (offline builds,
+#                               unreleased versions)
+#   STATIC_PYTHON_CORE_ARCHIVE  Linux only: a core archive made by
+#                               build-core.sh on another machine, if it is not
+#                               in the cache folder
+#   JC_MAX_GLIBC                Linux only: fail if the binary needs a newer
+#                               glibc than this (default: 2.35, "any" to
+#                               accept whatever results)
 
 set -euo pipefail
 
@@ -53,7 +58,7 @@ if [[ $OS == linux ]]; then
     fi
     # Check again: another build may have made it while this one waited.
     if [[ ! -e $CORE/core.json ]]; then
-        ARCHIVE=${JC_CORE_ARCHIVE:-$CACHE/jc-$CORE_NAME.tar.gz}
+        ARCHIVE=${STATIC_PYTHON_CORE_ARCHIVE:-$CACHE/static-python-$CORE_NAME.tar.gz}
         if [[ -e $ARCHIVE ]]; then
             echo "Unpacking $ARCHIVE"
             UNPACK=$CACHE/$CORE_NAME.unpack
@@ -65,10 +70,10 @@ if [[ $OS == linux ]]; then
                 "build it again with build-core.sh from this checkout."
             mv "$UNPACK/$CORE_NAME" "$CORE"
             rm -rf "$UNPACK"
-        elif [[ ${JC_CORE_ARCHIVE:-} != "" ]]; then
-            fail "JC_CORE_ARCHIVE is set but $ARCHIVE does not exist"
+        elif [[ ${STATIC_PYTHON_CORE_ARCHIVE:-} != "" ]]; then
+            fail "STATIC_PYTHON_CORE_ARCHIVE is set but $ARCHIVE does not exist"
         else
-            JC_CORE_LOCKED=1 "$HERE/build-core.sh"
+            STATIC_PYTHON_CORE_LOCKED=1 "$HERE/build-core.sh"
         fi
     fi
     if [[ $LOCK != "" ]]; then

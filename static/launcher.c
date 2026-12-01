@@ -27,7 +27,7 @@ extern const unsigned char app_payload_end[];
 
 /* Layout of payload.bin. Offsets count from its first byte; integers are
    little-endian, as on every platform this is built for. */
-#define PAYLOAD_MAGIC "JCFROZEN"
+#define PAYLOAD_MAGIC "PYFROZEN"
 #define PAYLOAD_VERSION 1
 
 typedef struct {

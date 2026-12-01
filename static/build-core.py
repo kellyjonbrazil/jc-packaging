@@ -13,8 +13,8 @@ with launcher.c.
 
 On Linux everything is then pre-linked into one ordinary object file,
 core.o. CPython's object files are LLVM bitcode, so this is the step that
-needs clang, and clang needs a newer glibc than the oldest machines jc is
-built on. core.o is plain machine code that any linker accepts, which lets
+needs clang, and clang needs a newer glibc than the oldest machines the
+binaries are built on. core.o is plain machine code that any linker accepts, which lets
 build.py finish the job with the system linker, against the system's glibc.
 
 On macOS there is no such constraint, so nothing is pre-linked: build.py

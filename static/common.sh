@@ -3,7 +3,7 @@
 #   source "$(dirname "${BASH_SOURCE[0]}")/common.sh"
 
 HERE=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
-CACHE=${JC_STATIC_CACHE:-$HOME/.cache/jc-static}
+CACHE=${STATIC_PYTHON_CACHE:-$HOME/.cache/static-python}
 
 # The clang toolchain's bundled C++ runtime needs at least this glibc to run.
 TOOLCHAIN_MIN_GLIBC=2.18
@@ -152,9 +152,9 @@ with tarfile.open(sys.argv[1], mode="r|xz") as t:
 }
 
 # Linux only: the core is the part of the binary that depends on the Python
-# version but not on jc (see build-core.py). Its name changes whenever
-# something that goes into it does: the pins for this machine, the launcher,
-# or the script that builds it. The mingw pin only builds the Windows
+# version but not on the application (see build-core.py). Its name changes
+# whenever something that goes into it does: the pins for this machine, the
+# launcher, or the script that builds it. The mingw pin only builds the Windows
 # executable, so it is not part of the name.
 CORE_NAME=core-$TRIPLE-$(
     {

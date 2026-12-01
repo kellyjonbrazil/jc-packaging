@@ -10,8 +10,9 @@
 # to prepare a core for a build machine whose glibc is too old for the clang
 # toolchain: build it here, then copy the file this reports to that machine.
 #
-# The core depends on the Python pinned in distributions.txt, not on the jc
-# version, so it only has to be rebuilt when the pins change.
+# The core depends on the Python pinned in distributions.txt, not on the
+# application or its version, so it only has to be rebuilt when the pins
+# change.
 
 set -euo pipefail
 
@@ -33,7 +34,7 @@ if [[ $GLIBC == "" || $(printf '%s\n%s\n' "$GLIBC" "$TOOLCHAIN_MIN_GLIBC" | sort
     echo >&2
     echo "    static/build-core.sh" >&2
     echo >&2
-    echo "then copy the file it reports, jc-$CORE_NAME.tar.gz," >&2
+    echo "then copy the file it reports, static-python-$CORE_NAME.tar.gz," >&2
     echo "into $CACHE/ on this machine and run build-binary.sh again." >&2
     exit 1
 fi
@@ -43,7 +44,7 @@ OBJECTS=$(fetch objects)/python
 CLANG=$(fetch llvm)/llvm/bin/clang
 
 # build-binary.sh holds this lock already when it runs this script.
-if [[ ${JC_CORE_LOCKED:-} != 1 ]]; then
+if [[ ${STATIC_PYTHON_CORE_LOCKED:-} != 1 ]]; then
     lock "$CORE_NAME"
 fi
 
@@ -54,9 +55,9 @@ rm -rf "$CACHE/$CORE_NAME" "$CACHE/$CORE_NAME.tmp"
     --output "$CACHE/$CORE_NAME.tmp"
 mv "$CACHE/$CORE_NAME.tmp" "$CACHE/$CORE_NAME"
 
-tar -czf "$CACHE/jc-$CORE_NAME.tar.gz" -C "$CACHE" "$CORE_NAME"
+tar -czf "$CACHE/static-python-$CORE_NAME.tar.gz" -C "$CACHE" "$CORE_NAME"
 
 echo
-echo "Core ready: $CACHE/jc-$CORE_NAME.tar.gz"
+echo "Core ready: $CACHE/static-python-$CORE_NAME.tar.gz"
 echo "To build on a machine that cannot run this step, copy that file into its"
-echo "cache folder (\$HOME/.cache/jc-static unless JC_STATIC_CACHE is set)."
+echo "cache folder (\$HOME/.cache/static-python unless STATIC_PYTHON_CACHE is set)."
