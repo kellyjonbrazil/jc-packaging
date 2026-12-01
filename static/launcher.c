@@ -88,6 +88,11 @@ main(int argc, char **argv)
     PyPreConfig preconfig;
     PyPreConfig_InitIsolatedConfig(&preconfig);
     preconfig.configure_locale = 1;
+    /* Isolated mode also turns off UTF-8 Mode, so in the C or POSIX locale
+       (no LANG set, as in many containers) stdout would be ASCII and any
+       other character would raise UnicodeEncodeError. -1 decides as python3
+       does: UTF-8 Mode in the C and POSIX locales only (PEP 540). */
+    preconfig.utf8_mode = -1;
     PyStatus status = Py_PreInitializeFromBytesArgs(&preconfig, argc, argv);
     if (PyStatus_Exception(status)) {
         Py_ExitStatusException(status);
